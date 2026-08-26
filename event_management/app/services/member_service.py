@@ -48,10 +48,8 @@ def get_event_members(db: Session, event_id: int, current_user_id: int):
         EventStaffModel.event_id == event_id,
         EventStaffModel.user_id == current_user_id
     ).first()
-    # if not is_member:
-    #     raise HTTPException(status_code=403, detail="Bạn không phải là thành viên của sự kiện này")
-    if not is_member or is_member.role != StaffRole.OWNER:
-            raise HTTPException(status_code=403, detail="Chỉ Owner mới có quyền xem")
+    if not is_member:
+        raise HTTPException(status_code=403, detail="Bạn không phải là thành viên của sự kiện này")
         
     members = db.query(EventStaffModel).filter(EventStaffModel.event_id == event_id).all()
     return members

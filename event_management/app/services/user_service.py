@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from fastapi import HTTPException
 from models.user import UserModel
 
 def get_users(db: Session, search: str | None = None, is_active: bool | None = None):
@@ -13,5 +14,8 @@ def get_users(db: Session, search: str | None = None, is_active: bool | None = N
         
     if is_active is not None:
         query = query.filter(UserModel.is_active == is_active)
-        
-    return query.all()
+
+    users = query.all()
+    if not users:
+        raise HTTPException(status_code=404, detail="Không tìm thấy người dùng nào phù hợp.")
+    return users

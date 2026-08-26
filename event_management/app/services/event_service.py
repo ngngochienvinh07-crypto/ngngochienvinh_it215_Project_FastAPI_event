@@ -51,18 +51,19 @@ def get_events(db: Session, current_user_id: int, search: str | None = None):
     return events
 
 def get_event_detail(db: Session, event_id: int, current_user_id: int):
+    event = db.query(EventModel).filter(EventModel.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Không tìm thấy sự kiện")
+
     # Chỉ thành viên mới được xem
     staff = db.query(EventStaffModel).filter(
         EventStaffModel.event_id == event_id,
         EventStaffModel.user_id == current_user_id
     ).first()
-    
+
     if not staff:
         raise HTTPException(status_code=403, detail="Bạn không phải là thành viên của sự kiện này")
-        
-    event = db.query(EventModel).filter(EventModel.id == event_id).first()
-    if not event:
-        raise HTTPException(status_code=404, detail="Không tìm thấy sự kiện")
+
     return event
 
 def update_event(db: Session, event_id: int, event_data: EventUpdate, current_user_id: int):
