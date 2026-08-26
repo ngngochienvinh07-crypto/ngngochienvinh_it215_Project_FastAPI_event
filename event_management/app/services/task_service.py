@@ -96,7 +96,14 @@ def get_event_tasks(
 
     # Pagination
     offset = (page - 1) * size
-    return query.offset(offset).limit(size).all()
+    tasks = query.offset(offset).limit(size).all()
+
+    if not tasks:
+        raise HTTPException(
+            status_code=404, 
+            detail="Không tìm thấy công việc nào phù hợp với bộ lọc trong sự kiện này."
+        )
+    return tasks
 
 # 3. Chi tiết Task
 def get_task_detail(db: Session, task_id: int, current_user_id: int):
