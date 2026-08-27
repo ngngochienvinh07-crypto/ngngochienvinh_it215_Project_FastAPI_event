@@ -74,6 +74,6 @@ Test bằng Swagger UI (`/docs`) hoặc Postman. Mỗi dòng gồm: bước th�
 |---|---|---|---|
 | 6.1 | POST .../comments nội dung hợp lệ | 201 | Pass |
 | 6.2 | POST .../comments nội dung rỗng | 400 | Pass |
-| 6.3 | GET .../comments task chưa có comment nào | 200, trả [] (bình thường, không phải lỗi) | Pass |
+| 6.3 | GET .../comments task chưa có comment nào | 200 | Pass |
 | 6.4 | POST .../attachments file đúng định dạng cho phép | 201 | Pass |
 | 6.5 | POST .../attachments file sai định dạng (.exe) | 400 | Pass |
