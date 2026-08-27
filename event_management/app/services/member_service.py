@@ -52,6 +52,13 @@ def get_event_members(db: Session, event_id: int, current_user_id: int):
         raise HTTPException(status_code=403, detail="Bạn không phải là thành viên của sự kiện này")
         
     members = db.query(EventStaffModel).filter(EventStaffModel.event_id == event_id).all()
+    
+    if not members:
+        raise HTTPException(
+            status_code=404, 
+            detail="Không có thành viên nào trong sự kiện này."
+        )
+        
     return members
 
 def remove_member(db: Session, event_id: int, user_id_to_remove: int, current_user_id: int):

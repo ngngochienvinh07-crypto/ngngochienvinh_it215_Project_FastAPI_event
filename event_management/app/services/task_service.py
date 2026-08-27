@@ -44,7 +44,7 @@ def create_task(db: Session, event_id: int, task_data: EventTaskCreate, current_
                 status_code=400, 
                 detail="Người được gán việc (Assignee) chưa tham gia sự kiện này"
             )
-
+    
     new_task = EventTaskModel(
         event_id=event_id,
         title=task_data.title,
@@ -55,6 +55,7 @@ def create_task(db: Session, event_id: int, task_data: EventTaskCreate, current_
         assignee_id=task_data.assignee_id,
         created_by=current_user_id
     )
+
     db.add(new_task)
     db.commit()
     db.refresh(new_task)
@@ -134,7 +135,7 @@ def update_task(db: Session, task_id: int, task_data: EventTaskUpdate, current_u
     for key, value in update_dict.items():
         setattr(task, key, value)
 
-    task.updated_at = datetime.utcnow()
+    task.updated_at = datetime.now()
     db.commit()
     db.refresh(task)
     return task
@@ -173,7 +174,15 @@ def create_comment(db: Session, task_id: int, comment_data: TaskCommentCreate, c
 
 def get_comments(db: Session, task_id: int, current_user_id: int):
     task = get_task_detail(db, task_id, current_user_id)
-    return db.query(TaskCommentModel).filter(TaskCommentModel.task_id == task.id).all()
+    comments = db.query(TaskCommentModel).filter(TaskCommentModel.task_id == task.id).all()
+
+    if not comments:
+        raise HTTPException(
+            status_code=404, 
+            detail="Công việc này hiện chưa có bình luận nào."
+        )
+        
+    return comments
 
 # 7. Attachments (Nâng cao)
 async def upload_attachment(db: Session, task_id: int, file: UploadFile, current_user_id: int):
